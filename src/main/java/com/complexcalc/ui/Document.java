@@ -8,6 +8,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -16,15 +17,15 @@ public class Document {
     private List<String> expressions = new LinkedList<>();
     private int currentIndex;
     private RenderService renderEngine;
-    private FileDialog dialog = new FileDialog((Frame) null, "Select an FSLF file", FileDialog.LOAD);
+    private File directory = new File("documents");
 
     public Document(RenderService renderEngine) {
         this.renderEngine = renderEngine;
         expressions.add("Document X");
         currentIndex = 1;
-        dialog.setFile("*.fslf");
-        File directory = new File("documents");
-        dialog.setDirectory(directory.getAbsolutePath());
+        try {
+            Files.createDirectory(directory.toPath());
+        } catch (IOException e) {}
         update();
     }
 
@@ -102,6 +103,9 @@ public class Document {
 
     public boolean loadedFile() {
         boolean fileSelected = false;
+        FileDialog dialog = new FileDialog((Frame) null, "Select an FSLF file", FileDialog.LOAD);
+        dialog.setFilenameFilter((file, name) -> name.toLowerCase().endsWith(".fslf"));
+        dialog.setDirectory(directory.getAbsolutePath());
         dialog.setVisible(true);
         if (dialog.getFile() != null) {
             String path = dialog.getDirectory() + dialog.getFile();
